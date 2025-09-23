@@ -15,7 +15,9 @@ namespace TodoApi.Controllers
         [HttpGet]
         public async Task<ActionResult<List<Todo>>> GetTodo()
         {
-            return Ok(await _context.Todos.ToListAsync());
+            var todo = await _context.Todos.OrderByDescending(t => t.id).ToListAsync();
+
+            return Ok(todo);
         }
 
         [HttpGet("{id}")]
@@ -59,6 +61,24 @@ namespace TodoApi.Controllers
 
             return NoContent();
 
+        }
+
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> UpdateStatus(Todo todo, int id)
+        {
+            //if (id != todo.id)
+            //    return BadRequest("ID mismatch");
+
+            var status = await _context.Todos.FindAsync(id);
+
+            if (status is null)
+                return NotFound();
+
+            status.isCompleted = todo.isCompleted;
+
+            await _context.SaveChangesAsync();
+
+            return NoContent();
         }
 
         [HttpDelete("{id}")]
